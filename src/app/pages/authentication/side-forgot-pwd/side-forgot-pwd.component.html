@@ -1,0 +1,45 @@
+<div class="blank-layout-container justify-content-center align-items-center bg-light">
+  <div class="position-relative row w-100 h-100 bg-gredient justify-content-center">
+    <div class="col-lg-4 d-flex align-items-center">
+      <mat-card class="cardWithShadow boxed-auth">
+        <mat-card-content class="p-32">
+          <div class="text-center">
+            <a [routerLink]="['/dashboard']">
+              <img src="./assets/images/logos/dark-logo.svg" class="align-middle m-2" alt="logo" />
+            </a>
+          </div>
+
+          <h3 class="auth-title text-center m-t-8 m-b-8">Forgot your password?</h3>
+          <p class="auth-subtitle text-center m-b-24">Enter your account email to receive recovery instructions.</p>
+
+          <form class="m-t-24" [formGroup]="form" (ngSubmit)="submit()">
+            <mat-label class="f-s-14 f-w-600 m-b-12 d-block">Email</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput type="email" formControlName="email" placeholder="john@admin.com" />
+              @if(f.email.touched && f.email.invalid) {
+              <mat-error>Informe um e-mail válido.</mat-error>
+              }
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" class="w-100" type="submit" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Sending...' : 'Send Recovery Link' }}
+            </button>
+
+            @if(requestError) {
+            <div class="auth-feedback auth-error m-t-12">{{ requestError }}</div>
+            }
+
+            @if(requestSuccess) {
+            <div class="auth-feedback auth-success m-t-12">{{ requestSuccess }}</div>
+            }
+          </form>
+
+          <span class="d-block f-w-500 text-center m-t-24">Remembered your password?
+            <a [routerLink]="['/authentication/login']" class="text-decoration-none text-primary f-w-500 f-s-14">
+              Sign In</a>
+          </span>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

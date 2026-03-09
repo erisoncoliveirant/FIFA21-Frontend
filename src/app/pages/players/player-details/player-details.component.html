@@ -1,0 +1,267 @@
+<div class="player-details-page">
+  <mat-card class="cardWithShadow">
+    <mat-card-content class="p-24">
+      <div class="details-page-header d-flex align-items-center justify-content-between">
+        <div>
+          <mat-card-title>Player details</mat-card-title>
+          <mat-card-subtitle>
+            @if(playerDetails) {
+            {{ playerDetails.name }}
+            } @else {
+            #{{ playerId }}
+            }
+          </mat-card-subtitle>
+        </div>
+
+        <button mat-stroked-button type="button" (click)="backToPlayers()">
+          Back to players
+        </button>
+      </div>
+
+      @if(errorMessage && !isLoading) {
+      <div class="auth-feedback auth-error m-t-16">{{ errorMessage }}</div>
+      }
+
+      @if(isLoading) {
+      <div class="table-loading d-flex align-items-center justify-content-center p-y-30">
+        <mat-progress-spinner mode="indeterminate" diameter="34"></mat-progress-spinner>
+      </div>
+      } @else if(playerDetails) {
+      <div class="details-layout m-t-16">
+        <aside class="details-left-column">
+          @if(positionRatings.length) {
+          <div class="position-ratings-block">
+            <div class="pitch-board">
+              <div class="pitch-surface">
+                <div class="pitch-center-circle"></div>
+                <div class="pitch-box pitch-box-top"></div>
+                <div class="pitch-box pitch-box-bottom"></div>
+
+                @for(row of pitchPositionRows; track $index) {
+                <div class="pitch-row" [attr.data-row]="$index + 1">
+                  @for(positionView of row; track positionView.code) {
+                  <div [class]="'pitch-rating ' + positionView.toneClass">
+                    <span class="pitch-position-code">{{ positionView.code }}</span>
+                    <span class="pitch-position-value">{{ positionView.numericRating > 0 ? positionView.numericRating : '--' }}</span>
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+
+              <div class="pitch-best-summary">
+                <div class="best-item">
+                  <span class="best-label">Best position</span>
+                  <span class="best-badge best-badge-position">
+                    {{ resolveDisplayValue(bestPositionLabel) }}
+                  </span>
+                </div>
+
+                <div class="best-item">
+                  <span class="best-label">Best overall</span>
+                  <span class="best-badge best-badge-overall">
+                    {{ resolveDisplayValue(bestOverallValue) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          @if(playerRadarChart; as radarChart) {
+          <div class="details-radar-card">
+            <div class="radar-wrapper">
+              <apx-chart
+                class="radar-chart"
+                [series]="$any(radarChart.series)"
+                [chart]="$any(radarChart.chart)"
+                [xaxis]="$any(radarChart.xaxis)"
+                [yaxis]="$any(radarChart.yaxis)"
+                [dataLabels]="$any(radarChart.dataLabels)"
+                [stroke]="$any(radarChart.stroke)"
+                [fill]="$any(radarChart.fill)"
+                [markers]="$any(radarChart.markers)"
+                [tooltip]="$any(radarChart.tooltip)"
+                [grid]="$any(radarChart.grid)"
+                [plotOptions]="$any(radarChart.plotOptions)"
+                [colors]="$any(radarChart.colors)"
+              ></apx-chart>
+            </div>
+          </div>
+          }
+        </aside>
+
+        <section class="details-right-column">
+          <div class="details-profile hero-profile">
+            <img
+              [src]="resolvePlayerPhotoUrl()"
+              alt="{{ playerDetails.name }}"
+              width="132"
+              height="132"
+              class="details-player-photo"
+              (error)="onPlayerPhotoError($event)"
+            />
+
+            <div class="details-identity">
+              <div class="details-name-row">
+                <h2 class="m-0">{{ playerDetails.name }}</h2>
+              </div>
+
+              <div class="details-club-row">
+                @if(resolveFlagUrl(); as flagUrl) {
+                <img
+                  [src]="flagUrl"
+                  alt="{{ playerDetails.nationality }}"
+                  width="22"
+                  height="16"
+                  class="details-meta-icon details-flag-icon"
+                  (error)="onFlagError($event)"
+                />
+                }
+
+                <span class="details-position-badge">{{ resolveDisplayValue(playerDetails.bestPosition) }}</span>
+                <span>{{ resolveDisplayValue(playerDetails.position) }}</span>
+              </div>
+
+              <div class="details-basic-meta">
+                <span>{{ resolveIdentityMeta() }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-metrics-grid">
+            <div class="metric-item">
+              <div class="metric-value">{{ resolveDisplayValue(playerDetails.overall) }}</div>
+              <div class="metric-label">Overall rating</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ resolveDisplayValue(playerDetails.potential) }}</div>
+              <div class="metric-label">Potential</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ resolveDisplayValue(playerDetails.value) }}</div>
+              <div class="metric-label">Value</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ resolveDisplayValue(playerDetails.wage) }}</div>
+              <div class="metric-label">Wage</div>
+            </div>
+          </div>
+
+          <div class="details-top-info-grid">
+            <div class="details-info-card">
+              <h4>Profile</h4>
+              <div class="info-row"><span>Preferred foot</span><strong>{{ resolveDisplayValue(playerDetails.foot) }}</strong></div>
+              <div class="info-row"><span>Skill moves</span><strong>{{ resolveDisplayValue(playerDetails.skillMoves) }}</strong></div>
+              <div class="info-row"><span>Weak foot</span><strong>{{ resolveDisplayValue(playerDetails.weakFoot) }}</strong></div>
+              <div class="info-row"><span>International reputation</span><strong>{{ resolveDisplayValue(playerDetails.internationalReputation) }}</strong></div>
+              <div class="info-row"><span>Work rate</span><strong>{{ resolveDisplayValue(playerDetails.attackingWorkRate) }} / {{ resolveDisplayValue(playerDetails.defensiveWorkRate) }}</strong></div>
+              <div class="info-row"><span>Release clause</span><strong>{{ resolveDisplayValue(playerDetails.releaseClause) }}</strong></div>
+            </div>
+
+            <div class="details-info-card">
+              <h4>Player specialties</h4>
+              @if(highlightStats.length) {
+              @for(stat of highlightStats; track stat.label) {
+              <div class="specialty-row">
+                <span [class]="'stat-badge ' + resolveStatToneClass(stat.value)">{{ stat.value }}</span>
+                <span class="specialty-label">{{ stat.label }}</span>
+              </div>
+              }
+              } @else {
+              <div class="empty-mini">No specialties</div>
+              }
+            </div>
+
+            <div class="details-info-card">
+              <h4>Club</h4>
+              <div class="info-row">
+                <span>Club</span>
+                <strong>{{ resolveDisplayValue(playerDetails.team || playerDetails.club) }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Joined</span>
+                <strong>{{ resolveDisplayValue(playerDetails.joined) }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Contract</span>
+                <strong>{{ resolveDisplayValue(playerDetails.contractPeriod || playerDetails.contract) }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Position</span>
+                <strong>{{ resolveDisplayValue(playerDetails.bestPosition) }}</strong>
+              </div>
+            </div>
+
+            <div class="details-info-card">
+              <h4>National team</h4>
+              <div class="info-row">
+                <span>Country</span>
+                <strong>{{ resolveDisplayValue(playerDetails.nationality) }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Best position</span>
+                <strong>{{ resolveDisplayValue(playerDetails.bestPosition) }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Overall</span>
+                <strong>{{ resolveDisplayValue(playerDetails.overall) }}</strong>
+              </div>
+              <div class="info-row">
+                <span>Potential</span>
+                <strong>{{ resolveDisplayValue(playerDetails.potential) }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="details-stats-grid">
+            <div class="details-info-card stats-card">
+              <h4>Physical</h4>
+              @for(stat of physicalStats; track stat.label) {
+              <div class="specialty-row">
+                <span [class]="'stat-badge ' + resolveStatToneClass(stat.value)">{{ stat.value }}</span>
+                <span class="specialty-label">{{ stat.label }}</span>
+              </div>
+              }
+            </div>
+
+            <div class="details-info-card stats-card">
+              <h4>Mental</h4>
+              @for(stat of mentalStats; track stat.label) {
+              <div class="specialty-row">
+                <span [class]="'stat-badge ' + resolveStatToneClass(stat.value)">{{ stat.value }}</span>
+                <span class="specialty-label">{{ stat.label }}</span>
+              </div>
+              }
+            </div>
+
+            <div class="details-info-card stats-card">
+              <h4>Technical</h4>
+              @for(stat of technicalStats; track stat.label) {
+              <div class="specialty-row">
+                <span [class]="'stat-badge ' + resolveStatToneClass(stat.value)">{{ stat.value }}</span>
+                <span class="specialty-label">{{ stat.label }}</span>
+              </div>
+              }
+            </div>
+
+            <div class="details-info-card stats-card">
+              <h4>Goalkeeping</h4>
+              @if(goalkeepingStats.length) {
+              @for(stat of goalkeepingStats; track stat.label) {
+              <div class="specialty-row">
+                <span [class]="'stat-badge ' + resolveStatToneClass(stat.value)">{{ stat.value }}</span>
+                <span class="specialty-label">{{ stat.label }}</span>
+              </div>
+              }
+              } @else {
+              <div class="empty-mini">No goalkeeping data</div>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

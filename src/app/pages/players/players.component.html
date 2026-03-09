@@ -1,0 +1,170 @@
+<div class="table-page">
+  <mat-card class="cardWithShadow">
+    <mat-card-content class="p-24">
+      <div class="page-header d-flex align-items-center justify-content-between">
+        <div>
+          <mat-card-title>Players</mat-card-title>
+          <mat-card-subtitle>Player list with search and filters</mat-card-subtitle>
+        </div>
+      </div>
+
+      <div class="filter-row row m-t-16">
+        <div class="col-md-8">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Search</mat-label>
+            <input
+              matInput
+              [formControl]="searchControl"
+              placeholder="Search by player, team or nationality"
+            />
+
+            @if(isSearching) {
+            <mat-progress-spinner
+              matSuffix
+              mode="indeterminate"
+              diameter="18"
+              class="search-field-spinner"
+            ></mat-progress-spinner>
+            } @else if(searchControl.value.trim()) {
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              aria-label="Clear search"
+              (click)="clearSearch()"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+            }
+
+            @if(isSearching) {
+            <mat-hint>Searching on server...</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Position</mat-label>
+            <mat-select [formControl]="positionControl" multiple>
+              <mat-select-trigger>
+                @if(positionControl.value.length === 0) {
+                All positions
+                } @else if(positionControl.value.length === 1) {
+                {{ positionControl.value[0] }}
+                } @else {
+                {{ positionControl.value[0] }} +{{ positionControl.value.length - 1 }}
+                }
+              </mat-select-trigger>
+
+              @for(position of positionOptions; track position) {
+              <mat-option [value]="position">
+                {{ position }}
+              </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      @if(errorMessage) {
+      <div class="auth-feedback auth-error m-b-16">{{ errorMessage }}</div>
+      }
+
+      @if(isLoading) {
+      <div class="table-loading d-flex align-items-center justify-content-center p-y-30">
+        <mat-progress-spinner mode="indeterminate" diameter="34"></mat-progress-spinner>
+      </div>
+      } @else {
+      <div class="table-responsive">
+        <table mat-table [dataSource]="filteredPlayers" [trackBy]="trackById" class="w-100" matSort [matSortActive]="sortActive"
+          [matSortDirection]="sortDirection" matSortDisableClear (matSortChange)="onSortChange($event)">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="name">Name</th>
+            <td mat-cell *matCellDef="let player">
+              <div class="player-cell">
+                <img [src]="resolvePlayerPhotoUrl(player)" alt="{{ player.name }}"
+                  width="42" height="42" class="rounded-circle object-cover" (error)="onPlayerImageError($event, player)" />
+                <div class="player-details">
+                  <div class="player-title">
+                    <span class="player-shirt-number">{{ resolveShirtNumber(player) }}</span>
+                    <button
+                      type="button"
+                      class="player-shirt-name player-select-button"
+                      [attr.title]="resolveShirtName(player)"
+                      (click)="onPlayerSelect(player)"
+                    >
+                      {{ resolveShirtName(player) }}
+                    </button>
+                  </div>
+                  <div class="player-meta">
+                    <div class="cell-with-icon player-nationality">
+                      @if(resolveFlagUrl(player); as flagUrl) {
+                      <img [src]="flagUrl" alt="{{ resolveNationalityLabel(player) }}" width="20" height="14"
+                        class="cell-icon flag-icon" (load)="onMediaLoad($event)" (error)="onFlagError($event, player)" />
+                      }
+                      <span>{{ resolvePositionLabel(player) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="age">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="age">AGE</th>
+            <td mat-cell *matCellDef="let player">{{ player.age }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="overallRating">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="overallRating">OVERALL RATING</th>
+            <td mat-cell *matCellDef="let player">{{ resolveOverallRating(player) ?? '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="potential">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="potential">POTENCIAL</th>
+            <td mat-cell *matCellDef="let player">{{ resolvePotential(player) ?? '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="teamContract">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="teamContract">TEAM &amp; CONTRACT</th>
+            <td mat-cell *matCellDef="let player">
+              <div class="team-contract-cell">
+                <span class="team-contract-team">{{ resolveTeamLabel(player) }}</span>
+                @if(resolveContractLabel(player); as contractLabel) {
+                <span class="team-contract-years">{{ contractLabel }}</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="value">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="value">VALUE</th>
+            <td mat-cell *matCellDef="let player">{{ resolveValue(player) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="wage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="wage">WAGE</th>
+            <td mat-cell *matCellDef="let player">{{ resolveWage(player) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="total">TOTAL</th>
+            <td mat-cell *matCellDef="let player">{{ resolveTotalLabel(player) }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <mat-paginator [length]="totalPlayers" [pageIndex]="pageIndex" [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions" showFirstLastButtons (page)="onPageChange($event)">
+      </mat-paginator>
+
+      @if(!filteredPlayers.length) {
+      <div class="empty-state p-y-24 text-center">No players found with current search/filter.</div>
+      }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

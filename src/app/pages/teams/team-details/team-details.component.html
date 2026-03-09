@@ -1,0 +1,269 @@
+<div class="team-details-page">
+  <mat-card class="cardWithShadow">
+    <mat-card-content class="p-24">
+      <div class="details-page-header d-flex align-items-center justify-content-between">
+        <div>
+          <mat-card-title>Team details</mat-card-title>
+          <mat-card-subtitle>{{ team?.name || teamName }}</mat-card-subtitle>
+        </div>
+
+        <button mat-stroked-button type="button" (click)="goBackToTeams()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to teams
+        </button>
+      </div>
+
+      @if(errorMessage) {
+      <div class="auth-feedback auth-error m-t-16">{{ errorMessage }}</div>
+      }
+
+      @if(isLoading) {
+      <div class="details-loading d-flex align-items-center justify-content-center p-y-30">
+        <mat-progress-spinner mode="indeterminate" diameter="34"></mat-progress-spinner>
+      </div>
+      } @else if(team) {
+      <div class="team-details-layout m-t-24">
+        <mat-card class="cardWithShadow team-tactics-card">
+          <mat-card-content class="p-16">
+            <div class="team-tactics-content">
+              <h4 class="panel-title m-0">Tactics</h4>
+
+              <div class="panel-group-title">Defence</div>
+              <div class="detail-line">
+                <span>Defensive style</span>
+                <strong>Balanced</strong>
+              </div>
+              <div class="detail-line">
+                <span>Team width</span>
+                <strong>{{ resolveTacticWidth(team) }}</strong>
+              </div>
+              <div class="detail-line">
+                <span>Depth</span>
+                <strong>{{ resolveTacticDepth(team) }}</strong>
+              </div>
+
+              <div class="panel-group-title">Offense</div>
+              <div class="detail-line">
+                <span>Offensive style</span>
+                <strong>Possession</strong>
+              </div>
+              <div class="detail-line">
+                <span>Width</span>
+                <strong>{{ resolveTacticWidth(team) }}</strong>
+              </div>
+              <div class="detail-line">
+                <span>Players in box</span>
+                <strong>{{ resolvePlayersInBox(team) }}</strong>
+              </div>
+              <div class="detail-line">
+                <span>Corners</span>
+                <strong>3</strong>
+              </div>
+              <div class="detail-line">
+                <span>Free kicks</span>
+                <strong>3</strong>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="team-details-section">
+          <div class="team-main-column">
+            <div class="team-details-header">
+              <div class="team-details-identity">
+                @if(team.teamLogo) {
+                <img
+                  [src]="resolveTeamLogoUrl(team.teamLogo)"
+                  alt="{{ team.name }}"
+                  width="56"
+                  height="56"
+                  class="team-details-logo"
+                  (error)="onTeamLogoError($event, team.teamLogo)"
+                />
+                }
+
+                <div class="team-details-title-wrap">
+                  <h3 class="m-0">{{ team.name }}</h3>
+                  <div class="team-meta">
+                    @if(resolveTeamFlagUrl(team.teamFlag); as teamFlagUrl) {
+                    <img
+                      [src]="teamFlagUrl"
+                      alt="{{ team.country }}"
+                      width="18"
+                      height="13"
+                      class="flag-icon"
+                      (error)="onTeamFlagError($event, team.teamFlag)"
+                    />
+                    }
+                    <span>{{ team.country || '-' }}</span>
+                    <span class="team-meta-separator">•</span>
+                    <span>{{ resolveLeagueLabel(team) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="team-ratings-row">
+                <div class="rating-block">
+                  <span class="bg-light-success text-success rounded f-w-600 p-6 p-y-4 f-s-12 metric-pill">
+                    {{ formatRating(team.overall) }}
+                  </span>
+                  <small>Overall</small>
+                </div>
+
+                <div class="rating-block">
+                  <span class="bg-light-success text-success rounded f-w-600 p-6 p-y-4 f-s-12 metric-pill">
+                    {{ formatRating(team.attack) }}
+                  </span>
+                  <small>Attack</small>
+                </div>
+
+                <div class="rating-block">
+                  <span class="bg-light-success text-success rounded f-w-600 p-6 p-y-4 f-s-12 metric-pill">
+                    {{ formatRating(team.midfield) }}
+                  </span>
+                  <small>Midfield</small>
+                </div>
+
+                <div class="rating-block">
+                  <span class="bg-light-success text-success rounded f-w-600 p-6 p-y-4 f-s-12 metric-pill">
+                    {{ formatRating(team.defence) }}
+                  </span>
+                  <small>Defence</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="team-main-content">
+              <section class="team-details-center">
+                <div class="pitch-wrapper">
+                  <div class="pitch-surface">
+                    <div class="pitch-markings" aria-hidden="true">
+                      <span class="pitch-half-line"></span>
+                      <span class="pitch-center-circle"></span>
+                      <span class="pitch-box pitch-box-top"></span>
+                      <span class="pitch-box pitch-box-bottom"></span>
+                      <span class="pitch-goal-box pitch-goal-box-top"></span>
+                      <span class="pitch-goal-box pitch-goal-box-bottom"></span>
+                    </div>
+
+                    @if(lineupRows.length) {
+                    @for(lineupRow of lineupRows; track $index; let rowIndex = $index) {
+                    <div
+                      class="pitch-row"
+                      [class.attack-row]="rowIndex === 0"
+                      [class.midfield-row]="rowIndex === 1"
+                      [class.defence-row]="rowIndex === 2"
+                      [class.goalkeeper-row]="rowIndex === 3"
+                    >
+                      @for(player of lineupRow; track player.id; let playerIndex = $index) {
+                      <article class="pitch-player-item">
+                        <img
+                          [src]="resolvePlayerPhotoUrl(player)"
+                          alt="{{ player.name }}"
+                          width="30"
+                          height="30"
+                          class="pitch-player-photo"
+                          (error)="onPlayerImageError($event, player)"
+                        />
+
+                        <div class="pitch-player-badges">
+                          <span class="pitch-player-position">
+                            {{ resolvePlayerPositionLabel(player) }}
+                          </span>
+                          <span class="pitch-player-order">{{ playerIndex + 1 }}</span>
+                        </div>
+
+                        <div class="pitch-player-chip">
+                          <strong class="pitch-player-rating">{{ formatRating(player.ova) }}</strong>
+                          <span class="pitch-player-name">{{ resolvePlayerNameCompact(player) }}</span>
+                          @if(isCaptain(player)) {
+                          <span class="pitch-player-captain">C</span>
+                          }
+                        </div>
+                      </article>
+                      }
+                    </div>
+                    }
+                    } @else {
+                    <div class="pitch-empty-state">No players found for this team.</div>
+                    }
+                  </div>
+                </div>
+              </section>
+
+              <aside class="team-side-panel team-side-panel-right">
+                <h4 class="panel-title m-0">Team info</h4>
+
+                <div class="detail-line">
+                  <span>Home stadium</span>
+                  <strong>-</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Rival team</span>
+                  <strong>-</strong>
+                </div>
+                <div class="detail-line">
+                  <span>International prestige</span>
+                  <strong>{{ resolveInternationalPrestige(team) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Domestic prestige</span>
+                  <strong>{{ resolveDomesticPrestige(team) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Transfer budget</span>
+                  <strong>{{ formatMoney(team.transferBudget) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Club worth</span>
+                  <strong>{{ formatMoney(team.clubWorth) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Starting XI average age</span>
+                  <strong>{{ formatStartingXiAverageAge(team) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Whole team average age</span>
+                  <strong>{{ formatAverageAge(team.averageAge) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Captain</span>
+                  <strong>{{ resolveCaptainName() }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Short free kick</span>
+                  <strong>{{ resolveSetPiecePlayer(0) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Long free kick</span>
+                  <strong>{{ resolveSetPiecePlayer(1) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Left short free kick</span>
+                  <strong>{{ resolveSetPiecePlayer(2) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Right short free kick</span>
+                  <strong>{{ resolveSetPiecePlayer(3) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Penalties</span>
+                  <strong>{{ resolveSetPiecePlayer(0) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Left corner</span>
+                  <strong>{{ resolveSetPiecePlayer(1) }}</strong>
+                </div>
+                <div class="detail-line">
+                  <span>Right corner</span>
+                  <strong>{{ resolveSetPiecePlayer(2) }}</strong>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

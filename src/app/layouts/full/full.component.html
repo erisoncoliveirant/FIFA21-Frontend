@@ -1,0 +1,23 @@
+<div class="blue_theme light-theme app-shell" dir="ltr">
+  <app-header [showToggle]="isMobile" (toggleMobileNav)="toggleMobileNav()"></app-header>
+
+  <nav class="horizontal-nav" [class.open]="mobileNavOpen">
+    <div class="container full-width nav-inner d-flex align-items-center">
+      @for(item of horizontalNavItems; track item.route) {
+      <button mat-button type="button" class="nav-link-btn" [class.active]="isRouteActive(item.route)"
+        (click)="navigate(item.route)">
+        {{ item.displayName }}
+      </button>
+      }
+    </div>
+  </nav>
+
+  <main class="pageWrapper maxWidth dashboard-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <div class="p-16 p-t-8 p-b-30 text-center">
+    Design & Developed by
+    Erison Neto
+  </div>
+</div>

@@ -1,0 +1,107 @@
+<div class="table-page">
+  <mat-card class="cardWithShadow">
+    <mat-card-content class="p-24">
+      <div class="page-header d-flex align-items-center justify-content-between">
+        <div>
+          <mat-card-title>Squads</mat-card-title>
+          <mat-card-subtitle>Best squad table with search and filter</mat-card-subtitle>
+        </div>
+      </div>
+
+      <div class="filter-row row m-t-16">
+        <div class="col-md-8">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Search player</mat-label>
+            <input matInput [formControl]="searchControl" placeholder="Search by player name or team" />
+          </mat-form-field>
+        </div>
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Position</mat-label>
+            <mat-select [formControl]="positionControl">
+              @for(position of positionOptions; track position) {
+              <mat-option [value]="position">
+                {{ position === 'all' ? 'All positions' : position }}
+              </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      @if(errorMessage) {
+      <div class="auth-feedback auth-error m-b-16">{{ errorMessage }}</div>
+      }
+
+      @if(isLoading) {
+      <div class="table-loading d-flex align-items-center justify-content-center p-y-30">
+        <mat-progress-spinner mode="indeterminate" diameter="34"></mat-progress-spinner>
+      </div>
+      } @else {
+      <div class="table-responsive">
+        <table mat-table [dataSource]="filteredSquad" [trackBy]="trackById" class="w-100">
+          <ng-container matColumnDef="photo">
+            <th mat-header-cell *matHeaderCellDef>Photo</th>
+            <td mat-cell *matCellDef="let player">
+              <img [src]="resolvePlayerPhotoUrl(player)" alt="{{ player.name }}"
+                width="42" height="42" class="rounded-circle object-cover" (error)="onPlayerImageError($event, player)" />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let player">{{ player.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="club">
+            <th mat-header-cell *matHeaderCellDef>Team</th>
+            <td mat-cell *matCellDef="let player">
+              <div class="cell-with-icon">
+                @if(player.clubLogo) {
+                <img [src]="resolveTeamLogoUrl(player)" alt="{{ player.club }}" width="20" height="20" class="cell-icon"
+                  (error)="onClubLogoError($event, player.clubLogo)" />
+                }
+                @if(resolveTeamFlagUrl(player); as teamFlagUrl) {
+                <img [src]="teamFlagUrl" alt="{{ player.club }}" width="20" height="14"
+                  class="cell-icon flag-icon" (error)="onTeamFlagError($event, player)" />
+                }
+                <span>{{ player.club }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="bestPosition">
+            <th mat-header-cell *matHeaderCellDef>Position</th>
+            <td mat-cell *matCellDef="let player">{{ player.bestPosition }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="ova">
+            <th mat-header-cell *matHeaderCellDef>OVA</th>
+            <td mat-cell *matCellDef="let player">{{ player.ova }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nationality">
+            <th mat-header-cell *matHeaderCellDef>Nationality</th>
+            <td mat-cell *matCellDef="let player">
+              <div class="cell-with-icon">
+                @if(player.flagPhoto) {
+                <img [src]="resolveFlagUrl(player)" alt="{{ player.nationality }}" width="20" height="14"
+                  class="cell-icon flag-icon" (error)="onFlagError($event, player.flagPhoto)" />
+                }
+                <span>{{ player.nationality }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      @if(!filteredSquad.length) {
+      <div class="empty-state p-y-24 text-center">No squad players found with current search/filter.</div>
+      }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

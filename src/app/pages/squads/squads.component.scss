@@ -1,0 +1,39 @@
+.table-page {
+  .filter-row {
+    margin-bottom: 8px;
+  }
+
+  .table-responsive {
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 10px;
+  }
+
+  table {
+    min-width: 820px;
+  }
+
+  th.mat-mdc-header-cell {
+    font-weight: 600;
+  }
+
+  .cell-with-icon {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+  }
+
+  .cell-icon {
+    border-radius: 2px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  .flag-icon {
+    border: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .empty-state {
+    color: var(--mat-sys-on-background);
+    opacity: 0.75;
+  }
+}

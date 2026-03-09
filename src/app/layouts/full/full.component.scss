@@ -1,0 +1,77 @@
+.app-shell {
+  min-height: 100vh;
+  background-color: var(--mat-sys-background);
+}
+
+.app-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 70px;
+  background-color: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: none;
+}
+
+.app-shell .topbar .mat-mdc-icon-button {
+  color: var(--mat-sys-on-background);
+}
+
+.horizontal-nav {
+  position: sticky;
+  top: 70px;
+  z-index: 19;
+  background-color: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.nav-inner {
+  gap: 4px;
+  overflow-x: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.nav-link-btn {
+  border-radius: 999px !important;
+  color: var(--mat-sys-on-background) !important;
+  padding: 0 16px !important;
+  white-space: nowrap;
+}
+
+.nav-link-btn.active {
+  background-color: var(--mat-sys-primary-fixed-dim);
+  color: var(--mat-sys-primary) !important;
+}
+
+.dashboard-content {
+  min-height: calc(100vh - 170px);
+}
+
+.profile-trigger {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 991px) {
+  .horizontal-nav {
+    display: none;
+  }
+
+  .horizontal-nav.open {
+    display: block;
+  }
+
+  .horizontal-nav .nav-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .horizontal-nav .nav-link-btn {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}

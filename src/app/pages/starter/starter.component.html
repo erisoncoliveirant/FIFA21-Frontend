@@ -1,0 +1,193 @@
+<div class="row">
+  <div class="col-sm-6 col-xl-3">
+    <mat-card class="cardWithShadow metric-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between gap-16">
+          <div>
+            <span class="f-s-14 op-5">This Month</span>
+            <h3 class="m-t-8 m-b-0 f-s-24 f-w-600">$58,356</h3>
+          </div>
+          <span class="metric-icon bg-light-primary text-primary">
+            <i-tabler name="coins" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <mat-card class="cardWithShadow metric-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between gap-16">
+          <div>
+            <span class="f-s-14 op-5">Last Month</span>
+            <h3 class="m-t-8 m-b-0 f-s-24 f-w-600">$48,356</h3>
+          </div>
+          <span class="metric-icon bg-light-secondary text-secondary">
+            <i-tabler name="wallet" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <mat-card class="cardWithShadow metric-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between gap-16">
+          <div>
+            <span class="f-s-14 op-5">Total Sent</span>
+            <h3 class="m-t-8 m-b-0 f-s-24 f-w-600">5098</h3>
+          </div>
+          <span class="metric-icon bg-light-success text-success">
+            <i-tabler name="send" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <mat-card class="cardWithShadow metric-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between gap-16">
+          <div>
+            <span class="f-s-14 op-5">Mail Open Rate</span>
+            <h3 class="m-t-8 m-b-0 f-s-24 f-w-600">4156</h3>
+          </div>
+          <span class="metric-icon bg-light-warning text-warning">
+            <i-tabler name="mail-opened" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <app-sales-overview></app-sales-overview>
+  </div>
+
+  <div class="col-lg-4">
+    <app-our-visitors></app-our-visitors>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-7">
+    <mat-card class="cardWithShadow overflow-hidden newsletter-card">
+      <img mat-card-image src="assets/images/backgrounds/user-info.jpg" alt="Newsletter" class="newsletter-cover" />
+      <mat-card-content class="p-24">
+        <h3 class="m-0 f-s-22 f-w-500">Technology Business development new rules for 2026</h3>
+        <p class="m-t-12 m-b-20 f-s-14 op-6">
+          Lorem ipsum dolor sit amet, this is a consectetur adipisicing elit, sed do eiusmod tempor incididunt ut.
+        </p>
+        <button mat-flat-button>Read More</button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-5">
+    <mat-card class="cardWithShadow h-100">
+      <mat-card-content class="p-24">
+        <mat-card-title>Newsletter Campaign</mat-card-title>
+        <mat-card-subtitle>Overview of Newsletter Campaign</mat-card-subtitle>
+
+        <div class="m-t-24">
+          <apx-chart [series]="campaignChart.series" [chart]="campaignChart.chart" [stroke]="campaignChart.stroke"
+            [fill]="campaignChart.fill" [dataLabels]="campaignChart.dataLabels" [tooltip]="campaignChart.tooltip"
+            [xaxis]="campaignChart.xaxis" [yaxis]="campaignChart.yaxis" [grid]="campaignChart.grid">
+          </apx-chart>
+        </div>
+
+        <div class="row campaign-total p-t-16 m-t-8">
+          <div class="col-4 text-center">
+            <h4 class="f-s-20 f-w-600 m-b-4">5098</h4>
+            <span class="f-s-13 op-6">Total Sent</span>
+          </div>
+          <div class="col-4 text-center">
+            <h4 class="f-s-20 f-w-600 m-b-4">4156</h4>
+            <span class="f-s-13 op-6">Open Rate</span>
+          </div>
+          <div class="col-4 text-center">
+            <h4 class="f-s-20 f-w-600 m-b-4">1369</h4>
+            <span class="f-s-13 op-6">Click Rate</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-4">
+    <mat-card class="cardWithShadow stat-mini-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between gap-12">
+          <div>
+            <span class="f-s-14 op-5">Bandwidth usage March 2026</span>
+            <h3 class="m-t-10 m-b-0 f-s-24 f-w-600">50 GB</h3>
+          </div>
+          <span class="metric-icon bg-light-primary text-primary">
+            <i-tabler name="activity" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-4">
+    <mat-card class="cardWithShadow stat-mini-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between gap-12">
+          <div>
+            <span class="f-s-14 op-5">Download count March 2026</span>
+            <h3 class="m-t-10 m-b-0 f-s-24 f-w-600">35,487</h3>
+          </div>
+          <span class="metric-icon bg-light-secondary text-secondary">
+            <i-tabler name="download" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-4">
+    <mat-card class="cardWithShadow weather-card">
+      <mat-card-content class="p-24">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h6 class="f-s-16 f-w-500 m-b-4">New Delhi</h6>
+            <span class="f-s-14 op-7">Sunday 15 March</span>
+          </div>
+          <span class="weather-icon">
+            <i-tabler name="sun" class="icon-24 d-flex"></i-tabler>
+          </span>
+        </div>
+
+        <div class="d-flex align-items-end justify-content-between m-t-28">
+          <div>
+            <h2 class="f-s-40 f-w-600 m-b-4">32 °C</h2>
+            <span class="f-s-14">Sunny Rainy</span>
+          </div>
+          <div class="text-end">
+            <h5 class="f-s-24 f-w-600 m-b-4">25 °C</h5>
+            <span class="f-s-14">Tonight</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-4">
+    <app-profile-card></app-profile-card>
+    <app-my-contacts></app-my-contacts>
+  </div>
+
+  <div class="col-lg-8">
+    <app-activity-timeline></app-activity-timeline>
+  </div>
+</div>
